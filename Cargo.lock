@@ -3262,6 +3262,7 @@ dependencies = [
  "futures",
  "reqwest",
  "serde",
+ "serde_json",
  "tmi",
  "tokio",
  "tokio-tungstenite",
