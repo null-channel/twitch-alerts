@@ -114,6 +114,7 @@ async fn serve(opts: &ServerArgs, test_events: Option<LocalTwitch>) -> anyhow::R
         client,
         user_id,
         connect_url: twitch_api::TWITCH_EVENTSUB_WEBSOCKET_URL.clone(),
+        reconnect_url: None,
         sender,
     };
 
