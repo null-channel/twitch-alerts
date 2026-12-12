@@ -15,13 +15,15 @@ pub struct AIManager {
 }
 
 impl AIManager {
+    /// `story_endpoint` selects an OpenAI-compatible server other than OpenAI.
     pub fn new(
         sqlite: sqlx::SqlitePool,
-        chat_key: String,
+        chat_key: Option<String>,
         model: String,
+        story_endpoint: Option<url::Url>,
         fs: mpsc::UnboundedSender<DisplayMessage>,
     ) -> anyhow::Result<Self> {
-        let story_generator = StoryGenerator::new(chat_key, model)?;
+        let story_generator = StoryGenerator::new(chat_key, model, story_endpoint)?;
         Ok(AIManager {
             sqlite_pool: sqlite,
             story_generator,

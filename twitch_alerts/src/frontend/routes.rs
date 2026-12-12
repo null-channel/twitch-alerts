@@ -1,6 +1,11 @@
 use crate::frontend::types;
 use crate::frontend::FrontendState;
-use axum::{extract::State, http::StatusCode};
+use crate::local::{TestEventError, EVENT_TYPES};
+use axum::{
+    body::Bytes,
+    extract::{Path, State},
+    http::StatusCode,
+};
 use maud::{html, Markup};
 
 use askama::Template;
@@ -19,6 +24,8 @@ pub struct AdminTemplate {
     pub enabled: bool,
     pub hostname: String,
     pub port: u16,
+    /// Event types offered as test events; empty outside local mode.
+    pub test_events: Vec<&'static str>,
 }
 
 pub async fn index(State(sw_state): State<FrontendState>) -> IndexTemplate {
@@ -33,6 +40,38 @@ pub async fn admin(State(sw_state): State<FrontendState>) -> AdminTemplate {
         enabled: types::EVENT_QUEUE_ACTIVE.load(std::sync::atomic::Ordering::SeqCst),
         hostname: sw_state.host_info.websocket_host,
         port: sw_state.host_info.ws_port,
+        test_events: match sw_state.test_events {
+            Some(_) => EVENT_TYPES.to_vec(),
+            None => Vec::new(),
+        },
+    }
+}
+
+/// Have the emulated Twitch send the server a sample event of the type in the path. An
+/// optional JSON object in the body replaces fields of the sample.
+pub async fn send_test_event(
+    State(state): State<FrontendState>,
+    Path(event_type): Path<String>,
+    body: Bytes,
+) -> (StatusCode, String) {
+    let Some(twitch) = state.test_events else {
+        return (StatusCode::NOT_FOUND, String::new());
+    };
+    let changes = if body.is_empty() {
+        serde_json::Map::new()
+    } else {
+        match serde_json::from_slice(&body) {
+            Ok(changes) => changes,
+            Err(error) => {
+                let message = format!("the body must be a JSON object of event fields: {error}");
+                return (StatusCode::BAD_REQUEST, message);
+            }
+        }
+    };
+    match twitch.send_test_event(&event_type, changes.into()) {
+        Ok(event) => (StatusCode::ACCEPTED, event.to_string()),
+        Err(error @ TestEventError::UnknownType) => (StatusCode::NOT_FOUND, error.to_string()),
+        Err(error @ TestEventError::NotSubscribed) => (StatusCode::CONFLICT, error.to_string()),
     }
 }
 

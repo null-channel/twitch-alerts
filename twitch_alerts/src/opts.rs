@@ -124,6 +124,10 @@ pub struct LLMArgs {
 pub struct OpenAIArgs {
     #[clap(long, env, hide_env = true)]
     pub openai_key: Option<String>,
+    /// Chat Completions URL of an OpenAI-compatible server to use instead of OpenAI, such as
+    /// a model running locally. `--openai-key` is optional with it.
+    #[clap(long, env, hide_env = true, value_parser = url::Url::parse)]
+    pub openai_url: Option<url::Url>,
     /// Chat Completions model supporting reasoning_effort=none for fast alert stories.
     #[clap(long, env, hide_env = true, default_value = "gpt-6-luna", value_parser = clap::builder::NonEmptyStringValueParser::new())]
     pub openai_model: String,
@@ -131,6 +135,12 @@ pub struct OpenAIArgs {
 
 #[derive(clap::Args, Debug, Clone)]
 pub struct ServerArgs {
+    /// Run against a Twitch emulated inside this process instead of twitch.tv. Needs no Twitch
+    /// application, tokens, or other services, and lets you send test events from the admin
+    /// page or with `POST /test-events/<type>`.
+    #[clap(long)]
+    pub local: bool,
+
     /// The Twitch API client
     #[clap(flatten)]
     pub twitch: TwitchBotArgs,

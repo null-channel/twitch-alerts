@@ -189,6 +189,30 @@ fn save_token(path: &Path, token: &UserToken) -> anyhow::Result<()> {
     result
 }
 
+/// Save tokens issued by the built-in local Twitch (`server --local`), standing in for the
+/// one-time `authorize` step. The server loads and renews them like any other saved tokens.
+pub fn save_local_tokens(
+    opts: &OAuthArgs,
+    access_token: String,
+    refresh_token: String,
+    login: &str,
+    user_id: &str,
+    scopes: Vec<Scope>,
+) -> anyhow::Result<()> {
+    let (client_id, secret) = credentials(opts)?;
+    let token = UserToken::from_existing_unchecked(
+        access_token,
+        Some(refresh_token.into()),
+        client_id,
+        Some(secret),
+        login.into(),
+        user_id.into(),
+        Some(scopes),
+        None,
+    );
+    save_token(&opts.token_file, &token)
+}
+
 #[derive(Debug)]
 struct AuthorizationRequired;
 

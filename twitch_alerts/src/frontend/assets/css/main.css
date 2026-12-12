@@ -57,4 +57,10 @@ li {
   cursor: pointer;
 }
 
+/* The event that was sent, or why it was not: wrap it instead of widening the page. */
+#test-event-result {
+  overflow-wrap: anywhere;
+  font-family: monospace;
+}
+
 

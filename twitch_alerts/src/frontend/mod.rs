@@ -1,6 +1,9 @@
-use crate::messages::DisplayMessage;
+use crate::{local::LocalTwitch, messages::DisplayMessage};
 use anyhow::Context;
-use axum::{routing::get, Router};
+use axum::{
+    routing::{get, post},
+    Router,
+};
 use futures_channel::mpsc::unbounded;
 use futures_util::{SinkExt, StreamExt};
 use maud::html;
@@ -33,6 +36,7 @@ use types::{ConnectionMap, EventQueues, Queues};
 pub struct FrontendState {
     pub host_info: HostInfo,
     pub event_queues: EventQueues,
+    pub test_events: Option<LocalTwitch>,
 }
 
 impl FrontendApi {
@@ -41,7 +45,14 @@ impl FrontendApi {
             host_info,
             connection_state: Arc::new(Mutex::new(HashMap::new())),
             asset_path,
+            test_events: None,
         }
+    }
+
+    /// Offer test events, sent through the emulated Twitch of local mode.
+    pub fn with_test_events(mut self, local_twitch: Option<LocalTwitch>) -> Self {
+        self.test_events = local_twitch;
+        self
     }
 
     pub async fn run(
@@ -62,6 +73,7 @@ impl FrontendApi {
             FrontendState {
                 host_info: self.host_info.clone(),
                 event_queues: event_queues.clone(),
+                test_events: self.test_events.clone(),
             },
             self.asset_path.clone(),
         );
@@ -209,7 +221,12 @@ async fn handle_connection(
 }
 
 fn frontend_router(state: FrontendState, asset_path: String) -> Router {
-    Router::new()
+    let mut router = Router::new();
+    // Test events need the emulated Twitch, so production does not serve this route at all.
+    if state.test_events.is_some() {
+        router = router.route("/test-events/{event_type}", post(routes::send_test_event));
+    }
+    router
         .route("/", get(index))
         .route("/admin", get(admin))
         .route("/events/latest", get(routes::get_latest_unpublished_events))
@@ -244,6 +261,7 @@ mod tests {
                 ws_port: 9000,
             },
             event_queues: Arc::new(Mutex::new(Queues::new())),
+            test_events: None,
         };
         let router = frontend_router(
             state,
@@ -262,6 +280,19 @@ mod tests {
             assert!(body.contains("ws-connect=\"ws://localhost:9000/\""));
             assert!(body.contains("/assets/websocket.js"));
         }
+        // Without the emulated Twitch of local mode there is no way to send test events.
+        let test_event = client
+            .post(format!("http://{address}/test-events/channel.follow"))
+            .send()
+            .await?;
+        assert_eq!(test_event.status(), reqwest::StatusCode::NOT_FOUND);
+        let admin = client
+            .get(format!("http://{address}/admin"))
+            .send()
+            .await?
+            .text()
+            .await?;
+        assert!(!admin.contains("test-events"));
         for asset in ["/assets/css/alert.css", "/assets/websocket.js"] {
             let body = client
                 .get(format!("http://{address}{asset}"))

@@ -1,9 +1,12 @@
 use super::types::ConnectionMap;
+use crate::local::LocalTwitch;
 
 pub struct FrontendApi {
     pub host_info: HostInfo,
     pub connection_state: ConnectionMap,
     pub asset_path: String,
+    /// The emulated Twitch that test events are sent through; only present in local mode.
+    pub test_events: Option<LocalTwitch>,
 }
 
 #[derive(Clone)]

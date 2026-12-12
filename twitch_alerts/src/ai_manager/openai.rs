@@ -4,11 +4,12 @@ use anyhow::Context;
 use serde::Deserialize;
 use serde_json::json;
 
+const OPENAI_URL: &str = "https://api.openai.com/v1/chat/completions";
 const STORY_PROMPT: &str = "You are D&DGPT, when answering any questions, you always answer with a short epic story as a dungeons and dragons dungeon master in 27 words or less.";
 
 pub(super) struct StoryGenerator {
     client: reqwest::Client,
-    key: String,
+    key: Option<String>,
     model: String,
     endpoint: url::Url,
 }
@@ -30,27 +31,37 @@ struct Message {
 }
 
 impl StoryGenerator {
-    pub(super) fn new(key: String, model: String) -> anyhow::Result<Self> {
+    /// `endpoint` is the Chat Completions URL of an OpenAI-compatible server; `None` is OpenAI.
+    pub(super) fn new(
+        key: Option<String>,
+        model: String,
+        endpoint: Option<url::Url>,
+    ) -> anyhow::Result<Self> {
         anyhow::ensure!(!model.trim().is_empty(), "OPENAI_MODEL must not be empty");
+        let endpoint = match endpoint {
+            Some(endpoint) => endpoint,
+            None => OPENAI_URL.parse()?,
+        };
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(10))
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .context("build OpenAI HTTP client")?;
-        tracing::info!(model = %model, "OpenAI alert story model configured");
+        tracing::info!(model = %model, endpoint = %endpoint, "Alert story model configured");
         Ok(Self {
             client,
             key,
             model,
-            endpoint: "https://api.openai.com/v1/chat/completions".parse()?,
+            endpoint,
         })
     }
 
     pub(super) async fn generate(&self, prompt: String) -> anyhow::Result<String> {
-        let response = self
-            .client
-            .post(self.endpoint.clone())
-            .bearer_auth(&self.key)
+        let mut request = self.client.post(self.endpoint.clone());
+        if let Some(key) = &self.key {
+            request = request.bearer_auth(key);
+        }
+        let response = request
             .json(&json!({
                 "model": self.model,
                 "reasoning_effort": "none",
@@ -109,17 +120,23 @@ mod tests {
 
     async fn mock_openai(
         model: &str,
+        key: Option<&str>,
         status: StatusCode,
         response: Value,
     ) -> (url::Url, JoinSet<()>) {
         let model = model.to_owned();
+        let authorization = key.map(|key| format!("Bearer {key}"));
         let app = Router::new().route(
             "/v1/chat/completions",
             post(move |headers: HeaderMap, Json(request): Json<Value>| {
                 let response = response.clone();
                 let model = model.clone();
+                let authorization = authorization.clone();
                 async move {
-                    assert_eq!(headers["authorization"], "Bearer local-test-key");
+                    let sent = headers
+                        .get("authorization")
+                        .map(|key| key.to_str().unwrap());
+                    assert_eq!(sent, authorization.as_deref());
                     assert_eq!(request["model"], model);
                     assert_eq!(request["reasoning_effort"], "none");
                     assert_eq!(request["max_completion_tokens"], 128);
@@ -172,9 +189,13 @@ mod tests {
 
     #[tokio::test]
     async fn configured_model_generates_a_story_that_is_saved_and_queued() {
-        for model in ["gpt-6-luna", "custom-alert-model"] {
+        // A local OpenAI-compatible server is used without a key.
+        for (model, key) in [
+            ("gpt-6-luna", Some("local-test-key")),
+            ("local-model", None),
+        ] {
             let story = "A brave local adventurer joins the party.";
-            let (endpoint, _servers) = mock_openai(model, StatusCode::OK, json!({
+            let (endpoint, _servers) = mock_openai(model, key, StatusCode::OK, json!({
                 "choices": [{"message": {"content": format!("  {story}\n")}, "finish_reason": "stop"}]
             })).await;
             let pool = sql_common::setup::setup_sqlite_migrations(
@@ -184,10 +205,14 @@ mod tests {
             .await
             .unwrap();
             let (sender, mut receiver) = mpsc::unbounded_channel();
-            let mut manager =
-                AIManager::new(pool.clone(), "local-test-key".into(), model.into(), sender)
-                    .unwrap();
-            manager.story_generator.endpoint = endpoint;
+            let manager = AIManager::new(
+                pool.clone(),
+                key.map(Into::into),
+                model.into(),
+                Some(endpoint),
+                sender,
+            )
+            .unwrap();
             manager.new_event(follow_event()).await.unwrap();
             let saved: (i64, String, String) =
                 sqlx::query_as("SELECT user_id, event_type, story_segment FROM story_segments")
@@ -227,7 +252,8 @@ mod tests {
             ),
         ];
         for (status, response) in cases {
-            let (endpoint, _servers) = mock_openai("gpt-6-luna", status, response).await;
+            let (endpoint, _servers) =
+                mock_openai("gpt-6-luna", Some("local-test-key"), status, response).await;
             let pool = sql_common::setup::setup_sqlite_migrations(
                 "sqlite::memory:".into(),
                 &crate::MIGRATIONS,
@@ -235,14 +261,14 @@ mod tests {
             .await
             .unwrap();
             let (sender, mut receiver) = mpsc::unbounded_channel();
-            let mut manager = AIManager::new(
+            let manager = AIManager::new(
                 pool.clone(),
-                "local-test-key".into(),
+                Some("local-test-key".into()),
                 "gpt-6-luna".into(),
+                Some(endpoint),
                 sender,
             )
             .unwrap();
-            manager.story_generator.endpoint = endpoint;
             let error = manager.new_event(follow_event()).await.unwrap_err();
             assert!(!format!("{error:#}").contains("private-response-body"));
             let rows: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM story_segments")

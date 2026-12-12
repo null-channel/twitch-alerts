@@ -2,6 +2,7 @@
 mod ai_manager;
 mod auth;
 mod frontend;
+mod local;
 mod messages;
 mod opts;
 mod utils;
@@ -9,6 +10,7 @@ mod utils;
 use crate::frontend::{FrontendApi, HostInfo};
 use ai_manager::AIManager;
 use clap::Parser;
+use local::{LocalTwitch, LocalTwitchServer};
 use opts::{Cli, Commands, ServerArgs};
 use tokio::sync::mpsc;
 use twitch_api::HelixClient;
@@ -17,22 +19,27 @@ use twitch_common::twitch_listener::websocket::WebsocketClient;
 static MIGRATIONS: sqlx::migrate::Migrator = sqlx::migrate!("./src/migrations");
 
 fn main() -> anyhow::Result<()> {
+    utils::install_utils()?;
+    let mut cmd = Cli::parse();
+    // Local mode redirects the Twitch client through environment variables, which is only
+    // safe here, before the runtime starts its threads.
+    let local = match &mut cmd.command {
+        Commands::Server(opts) if opts.local => Some(LocalTwitchServer::prepare(opts)?),
+        _ => None,
+    };
     tokio::runtime::Builder::new_multi_thread()
         .worker_threads(32)
         .enable_all()
         .build()?
-        .block_on(run())
+        .block_on(run(cmd, local))
 }
 
-async fn run() -> anyhow::Result<()> {
-    utils::install_utils()?;
-    let cmd = Cli::parse();
-
+async fn run(cmd: Cli, local: Option<LocalTwitchServer>) -> anyhow::Result<()> {
     tracing::debug!("Starting twitch_alerts {}", env!("CARGO_PKG_VERSION"));
 
     match cmd.command {
         Commands::Server(opts) => {
-            run_server(&opts).await?;
+            run_server(&opts, local).await?;
         }
         Commands::Authorize(opts) => auth::authorize(&opts).await?,
     }
@@ -40,7 +47,20 @@ async fn run() -> anyhow::Result<()> {
     Ok(())
 }
 
-pub async fn run_server(opts: &ServerArgs) -> anyhow::Result<()> {
+pub async fn run_server(opts: &ServerArgs, local: Option<LocalTwitchServer>) -> anyhow::Result<()> {
+    let Some(local) = local else {
+        return serve(opts, None).await;
+    };
+    // The emulated Twitch runs beside the server, which uses it as it would use twitch.tv.
+    let test_events = local.handle();
+    tokio::select! {
+        result = local.run() => result,
+        result = serve(opts, Some(test_events)) => result,
+    }
+}
+
+/// Run the alerts server. `test_events` is the emulated Twitch of local mode, if any.
+async fn serve(opts: &ServerArgs, test_events: Option<LocalTwitch>) -> anyhow::Result<()> {
     let client: HelixClient<'static, _> =
         twitch_api::HelixClient::with_client(auth::http_client()?);
     let mut auth = auth::TokenManager::load(client.get_client().clone(), &opts.twitch).await?;
@@ -61,9 +81,12 @@ pub async fn run_server(opts: &ServerArgs) -> anyhow::Result<()> {
         "authorize as the broadcaster whose alerts you want to monitor"
     );
 
-    let Some(gpt_key) = opts.llm.openai.openai_key.clone() else {
-        anyhow::bail!("GPT key is required");
-    };
+    let openai = &opts.llm.openai;
+    let openai_key = openai.openai_key.clone().filter(|key| !key.is_empty());
+    anyhow::ensure!(
+        openai_key.is_some() || openai.openai_url.is_some(),
+        "set OPENAI_KEY, or OPENAI_URL to use an OpenAI-compatible server such as a local model"
+    );
 
     // set up sqlite database
     // TODO: Make this required in the args you fool
@@ -79,8 +102,9 @@ pub async fn run_server(opts: &ServerArgs) -> anyhow::Result<()> {
 
     let ai_manager = AIManager::new(
         sqlite_pool,
-        gpt_key,
-        opts.llm.openai.openai_model.clone(),
+        openai_key,
+        openai.openai_model.clone(),
+        openai.openai_url.clone(),
         frontend_sender,
     )?;
 
@@ -105,7 +129,17 @@ pub async fn run_server(opts: &ServerArgs) -> anyhow::Result<()> {
         http_host: opts.http.host.clone(),
     };
 
-    let frontend_api = FrontendApi::new(host_info, opts.frontend_assets.clone());
+    if test_events.is_some() {
+        println!(
+            "Local mode: Twitch is emulated inside this process. Send test events from \
+             http://localhost:{port}/admin or with:\n  \
+             curl -X POST http://localhost:{port}/test-events/channel.follow",
+            port = opts.http.port
+        );
+    }
+
+    let frontend_api =
+        FrontendApi::new(host_info, opts.frontend_assets.clone()).with_test_events(test_events);
 
     tokio::try_join!(
         auth.run(),

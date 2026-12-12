@@ -36,6 +36,9 @@ From the workspace root, configure Twitch authorization as described below and
 cargo run -p twitch_alerts -- server --channel-login your_channel
 ```
 
+To try alerts without any of that setup, see
+[Run alerts locally and send test events](#run-alerts-locally-and-send-test-events).
+
 Alert stories use `gpt-6-luna` by default. Override it with `OPENAI_MODEL` or
 `--openai-model`. The selected model must support Chat Completions with
 `reasoning_effort=none`; this keeps these short alert requests fast and avoids
@@ -54,6 +57,63 @@ and `wss` on HTTPS pages.
 The database defaults to `alerts.db` in the current directory. Set `DB_PATH` or
 `--db-path` to use an existing database. For a copied binary, also set
 `FRONTEND_ASSETS` to the copied `twitch_alerts/src/frontend/assets` directory.
+
+## Run alerts locally and send test events
+
+`--local` runs the server against a Twitch emulated inside the same process. It needs no
+Twitch application, tokens, API key, or other services:
+
+```bash
+cargo run -p twitch_alerts -- server --local
+```
+
+Open the overlay at <http://localhost:8080/>, then send events with the **Test Events**
+buttons on <http://localhost:8080/admin> or from a terminal:
+
+```bash
+curl -X POST localhost:8080/test-events/channel.follow
+curl -X POST localhost:8080/test-events/channel.raid \
+  -d '{"from_broadcaster_user_name": "BigStreamer", "viewers": 500}'
+```
+
+The event types are `channel.follow`, `channel.subscribe`, `channel.subscription.message`,
+`channel.subscription.gift`, `channel.raid`, and `channel.cheer`. A JSON body replaces fields
+of the sample [EventSub event](https://dev.twitch.tv/docs/eventsub/eventsub-subscription-types/),
+and the response is the event that was sent.
+
+Test events take the production path. The emulator serves Twitch's OAuth, Helix, and EventSub
+WebSocket endpoints on loopback ports. Local mode only points the server at them and saves
+emulator-issued tokens in place of the `authorize` step. From there the server validates and
+renews its token, connects, subscribes, and receives each test event as an EventSub
+notification, through the same code it uses with Twitch. Like Twitch, the emulator sends an
+event only on a subscription the server created. A `409` response means the server holds no
+subscription for that event type: either it is still connecting, or it never subscribes to
+that type and would not get the event in production either.
+
+Local mode ignores your Twitch settings, never contacts twitch.tv, and does not read or write
+`TWITCH_TOKEN_FILE`; its own tokens go under `twitch-alerts-local` in the system temporary
+directory. Alerts are still saved to `DB_PATH` (default `alerts.db`), so pass `--db-path` to
+keep test data out of a database you care about. Without `--local`, the `/test-events` route
+and the buttons do not exist.
+
+### Stories from a local AI
+
+`OPENAI_URL` / `--openai-url` sends story requests to any server with an OpenAI-compatible
+Chat Completions API instead of OpenAI, with or without `--local`. `OPENAI_KEY` is optional
+with it. For example, with [Ollama](https://docs.ollama.com/api/openai-compatibility):
+
+```bash
+cargo run -p twitch_alerts -- server --local \
+  --openai-url http://localhost:11434/v1/chat/completions --openai-model your_pulled_model
+```
+
+The request is the one OpenAI receives, including `reasoning_effort: "none"` and
+`max_completion_tokens`, and a story is only shown when the reply finishes with
+`finish_reason: "stop"`.
+
+In local mode with neither `OPENAI_KEY` nor `OPENAI_URL` set, a built-in storyteller answers
+instead. It repeats the prompt it was given, which shows exactly what the model would be
+asked. With `OPENAI_KEY` set, local mode asks OpenAI, as production does.
 
 ## Twitch authorization and automatic renewal
 
@@ -205,6 +265,13 @@ background renewal, persistence after a hard restart, EventSub subscriptions,
 overlay/admin pages, static assets, and the browser WebSocket connection. It
 cleans up its processes and files when it finishes. No real Twitch or OpenAI
 requests are made, and it does not load your `.env`.
+
+A second executable test starts the binary with `--local` and nothing else, sends test
+events, and checks that they reach the overlay WebSocket and the alert queue:
+
+```bash
+cargo +1.95 test --locked -p twitch_alerts --test local_events
+```
 
 The alerts test suite also checks that a queued follow alert reaches a browser
 WebSocket with the expected HTML:
