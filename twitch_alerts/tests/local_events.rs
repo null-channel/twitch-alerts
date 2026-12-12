@@ -157,9 +157,14 @@ async fn test_events_reach_the_overlay_without_twitch_or_an_ai() {
             json!({ "user_name": "Returner" }),
         ),
         (
+            "channel.subscription.gift",
+            json!({ "user_name": "Gifter" }),
+        ),
+        (
             "channel.raid",
             json!({ "from_broadcaster_user_name": "Raider" }),
         ),
+        ("channel.cheer", json!({ "user_name": "Cheerer" })),
     ] {
         let response = client
             .post(server.url(&format!("/test-events/{event_type}")))
@@ -175,10 +180,17 @@ async fn test_events_reach_the_overlay_without_twitch_or_an_ai() {
             let request = client.get(&latest_url);
             async move {
                 let alerts = request.send().await.ok()?.text().await.ok()?;
-                ["Ferris", "Subscriber", "Returner", "Raider"]
-                    .iter()
-                    .all(|name| alerts.contains(name))
-                    .then_some(())
+                [
+                    "Ferris",
+                    "Subscriber",
+                    "Returner",
+                    "Gifter",
+                    "Raider",
+                    "Cheerer",
+                ]
+                .iter()
+                .all(|name| alerts.contains(name))
+                .then_some(())
             }
         })
         .await;
