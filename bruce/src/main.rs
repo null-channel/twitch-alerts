@@ -11,8 +11,6 @@ use twitch_common::chat::twitch_chat::TwitchChat;
 use twitch_common::chat::youtube_chat::YoutubeChat;
 use twitch_common::chat::ChatHub;
 
-use crate::opts::WordListSelection;
-
 static MIGRATIONS: sqlx::migrate::Migrator = sqlx::migrate!("./migrations");
 
 fn main() -> anyhow::Result<()> {

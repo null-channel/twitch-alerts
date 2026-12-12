@@ -1,4 +1,3 @@
-use std::fmt;
 use std::time::Duration;
 
 use clap::{Parser, ValueEnum};
