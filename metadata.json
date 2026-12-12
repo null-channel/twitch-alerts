@@ -1,0 +1,101 @@
+{
+  "agent": "Claude Code",
+  "base_commit": "2bd664cda308fd57c7bd3d396f155ffff7844701",
+  "branch": "feat/local-test-events",
+  "checkpoint_id": "01M9NQ47JFZ9TM7N7BY12KN35E",
+  "checkpoint_transcript_start": 0,
+  "checkpoints_count": 1,
+  "cli_version": "0.1.0",
+  "code_commit": "013e8c46240ef843a9212a3cfac9f3e376a481b4",
+  "combined_attribution": {
+    "agent_lines": 1364,
+    "agent_percentage": 100.0,
+    "agent_removed": 0,
+    "calculated_at": "2026-12-12T18:09:30.741979420Z",
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "metric_version": 2,
+    "total_committed": 1364,
+    "total_lines_changed": 1364
+  },
+  "committed_at": "2026-12-12T18:09:30.741979420Z",
+  "context_tokens": 311732,
+  "context_window_size": null,
+  "created_at": "2026-12-12T18:09:30.741979420Z",
+  "files_touched": [
+    "README.md",
+    "twitch_alerts/.env.example",
+    "twitch_alerts/src/ai_manager/mod.rs",
+    "twitch_alerts/src/ai_manager/openai.rs",
+    "twitch_alerts/src/auth.rs",
+    "twitch_alerts/src/frontend/assets/css/main.css",
+    "twitch_alerts/src/frontend/mod.rs",
+    "twitch_alerts/src/frontend/network.rs",
+    "twitch_alerts/src/frontend/routes.rs",
+    "twitch_alerts/src/local/events.rs",
+    "twitch_alerts/src/local/mod.rs",
+    "twitch_alerts/src/main.rs",
+    "twitch_alerts/src/opts.rs",
+    "twitch_alerts/templates/admin.html",
+    "twitch_alerts/tests/local_events.rs"
+  ],
+  "imported": false,
+  "initial_attribution": {
+    "agent_lines": 1364,
+    "agent_percentage": 100.0,
+    "agent_removed": 0,
+    "calculated_at": "2026-12-12T18:09:30.741979420Z",
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "metric_version": 2,
+    "total_committed": 1364,
+    "total_lines_changed": 1364
+  },
+  "model": "claude-fable-5-2",
+  "prompt_count": 1,
+  "save_step_count": 1,
+  "session_id": "2ccf50f7-fc85-4c10-96af-beddf30c4f60",
+  "session_metrics": {
+    "context_tokens": 311732,
+    "context_window_size": 0
+  },
+  "sessions": [
+    {
+      "assets_manifest": "/0/assets/manifest.json",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "metadata": "/0/metadata.json",
+      "prompt": "/0/prompt.txt",
+      "rewrite": "/0/rewrite.json",
+      "transcript": "/0/full.jsonl"
+    }
+  ],
+  "shadow_commit": "02529ee8399e86ecbfc4206c2ccad92004f62144",
+  "started_at": "2026-12-12T17:55:28.740912178Z",
+  "strategy": "manual-commit",
+  "token_usage": {
+    "api_call_count": 0,
+    "cache_creation_tokens": 298249,
+    "cache_read_tokens": 11608526,
+    "input_tokens": 107,
+    "output_tokens": 140621,
+    "subagent_total": 0
+  },
+  "token_usage_by_model": {
+    "claude-fable-5-2": {
+      "api_call_count": 0,
+      "cache_creation_tokens": 298249,
+      "cache_read_tokens": 11608526,
+      "input_tokens": 107,
+      "output_tokens": 140621,
+      "subagent_total": 0
+    }
+  },
+  "transcript_lines_at_start": 0,
+  "transcript_start": 0,
+  "workspace_stored": true,
+  "worktree_tree": "959c0cc912bc1de331415f12c6bf053657385e4b",
+  "xo_agent": "claude-code"
+}

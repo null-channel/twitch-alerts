@@ -1,0 +1,23 @@
+{
+  "assets": [
+    {
+      "media_type": "image/png",
+      "name": "img-a3bfc71d364142e59b631c11427be0eb.png",
+      "sha256": "2eaf373d1c3123e7db4cbc13b2308fd5b9d8ff0a59f506c48bf7fb233e5a66de",
+      "size": 94314
+    },
+    {
+      "media_type": "image/png",
+      "name": "img-ab0e39e2f7474f698872222b9be273ba.png",
+      "sha256": "5db7d02c670f87d4988c5909e02bd584aa5b1fab180966807cfbca0ef9a21380",
+      "size": 67783
+    },
+    {
+      "media_type": "image/png",
+      "name": "img-2d35ec4903394ac389dbbbb3f3cb01ae.png",
+      "sha256": "12f7fd36165098649fdd8115d966b99da2255ab4a58b8ae161af60455ab314df",
+      "size": 27467
+    }
+  ],
+  "version": 1
+}

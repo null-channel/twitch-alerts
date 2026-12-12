@@ -1,0 +1,367 @@
+{
+  "agent": "Claude Code",
+  "base_commit": "2bd664cda308fd57c7bd3d396f155ffff7844701",
+  "branch": "feat/local-test-events",
+  "checkpoint_id": "01M9NQ47JFZ9TM7N7BY12KN35E",
+  "checkpoint_transcript_start": 0,
+  "checkpoints_count": 1,
+  "cli_version": "0.1.0",
+  "code_commit": "013e8c46240ef843a9212a3cfac9f3e376a481b4",
+  "committed_at": "2026-12-12T18:09:30.741979420Z",
+  "compact_transcript_start": 0,
+  "context_tokens": 311732,
+  "context_window_size": null,
+  "created_at": "2026-12-12T18:09:30.741979420Z",
+  "files_touched": [
+    "README.md",
+    "twitch_alerts/.env.example",
+    "twitch_alerts/src/ai_manager/mod.rs",
+    "twitch_alerts/src/ai_manager/openai.rs",
+    "twitch_alerts/src/auth.rs",
+    "twitch_alerts/src/frontend/assets/css/main.css",
+    "twitch_alerts/src/frontend/mod.rs",
+    "twitch_alerts/src/frontend/network.rs",
+    "twitch_alerts/src/frontend/routes.rs",
+    "twitch_alerts/src/local/events.rs",
+    "twitch_alerts/src/local/mod.rs",
+    "twitch_alerts/src/main.rs",
+    "twitch_alerts/src/opts.rs",
+    "twitch_alerts/templates/admin.html",
+    "twitch_alerts/tests/local_events.rs"
+  ],
+  "initial_attribution": {
+    "agent_lines": 1364,
+    "agent_percentage": 100.0,
+    "agent_removed": 0,
+    "calculated_at": "2026-12-12T18:09:30.741979420Z",
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "metric_version": 2,
+    "total_committed": 1364,
+    "total_lines_changed": 1364
+  },
+  "model": "claude-fable-5-2",
+  "prompt_count": 1,
+  "rewrite": {
+    "events": [
+      {
+        "actor": "human",
+        "added_lines": 1295,
+        "at": "2026-12-12T18:07:34.925077690Z",
+        "files": [
+          {
+            "added_lines": 4,
+            "path": "twitch_alerts/src/ai_manager/mod.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 2,
+            "removed_lines": 2,
+            "rewritten_lines": 2,
+            "status": "M"
+          },
+          {
+            "added_lines": 45,
+            "path": "twitch_alerts/src/ai_manager/openai.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 19,
+            "removed_lines": 19,
+            "rewritten_lines": 18,
+            "status": "M"
+          },
+          {
+            "added_lines": 24,
+            "path": "twitch_alerts/src/auth.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 0,
+            "removed_lines": 0,
+            "rewritten_lines": 0,
+            "status": "M"
+          },
+          {
+            "added_lines": 6,
+            "path": "twitch_alerts/src/frontend/assets/css/main.css",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 0,
+            "removed_lines": 0,
+            "rewritten_lines": 0,
+            "status": "M"
+          },
+          {
+            "added_lines": 34,
+            "path": "twitch_alerts/src/frontend/mod.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 3,
+            "removed_lines": 3,
+            "rewritten_lines": 3,
+            "status": "M"
+          },
+          {
+            "added_lines": 3,
+            "path": "twitch_alerts/src/frontend/network.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 0,
+            "removed_lines": 0,
+            "rewritten_lines": 0,
+            "status": "M"
+          },
+          {
+            "added_lines": 40,
+            "path": "twitch_alerts/src/frontend/routes.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 1,
+            "removed_lines": 1,
+            "rewritten_lines": 1,
+            "status": "M"
+          },
+          {
+            "added_lines": 86,
+            "path": "twitch_alerts/src/local/events.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 0,
+            "removed_lines": 0,
+            "rewritten_lines": 0,
+            "status": "A"
+          },
+          {
+            "added_lines": 761,
+            "path": "twitch_alerts/src/local/mod.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 0,
+            "removed_lines": 0,
+            "rewritten_lines": 0,
+            "status": "A"
+          },
+          {
+            "added_lines": 47,
+            "path": "twitch_alerts/src/main.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 13,
+            "removed_lines": 13,
+            "rewritten_lines": 10,
+            "status": "M"
+          },
+          {
+            "added_lines": 10,
+            "path": "twitch_alerts/src/opts.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 0,
+            "removed_lines": 0,
+            "rewritten_lines": 0,
+            "status": "M"
+          },
+          {
+            "added_lines": 22,
+            "path": "twitch_alerts/templates/admin.html",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 0,
+            "removed_lines": 0,
+            "rewritten_lines": 0,
+            "status": "M"
+          },
+          {
+            "added_lines": 213,
+            "path": "twitch_alerts/tests/local_events.rs",
+            "prior_ai_lines": 0,
+            "prior_human_lines": 0,
+            "prior_preexisting_lines": 0,
+            "removed_lines": 0,
+            "rewritten_lines": 0,
+            "status": "A"
+          }
+        ],
+        "from_tree": "2bd664cda308fd57c7bd3d396f155ffff7844701",
+        "prior_ai_lines": 0,
+        "prior_human_lines": 0,
+        "prior_preexisting_lines": 38,
+        "removed_lines": 38,
+        "rewritten_lines": 34,
+        "sequence": 1,
+        "superseded_lines": 0,
+        "surviving_lines": 1295,
+        "to_tree": "959c0cc912bc1de331415f12c6bf053657385e4b",
+        "trigger": "user-prompt-submit"
+      }
+    ],
+    "final_files": [
+      {
+        "ai_lines": 0,
+        "human_lines": 4,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/ai_manager/mod.rs",
+        "preexisting_lines": 255
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 45,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/ai_manager/openai.rs",
+        "preexisting_lines": 237
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 24,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/auth.rs",
+        "preexisting_lines": 494
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 6,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/frontend/assets/css/main.css",
+        "preexisting_lines": 60
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 34,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/frontend/mod.rs",
+        "preexisting_lines": 397
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 3,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/frontend/network.rs",
+        "preexisting_lines": 25
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 40,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/frontend/routes.rs",
+        "preexisting_lines": 104
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 86,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/local/events.rs",
+        "preexisting_lines": 0
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 761,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/local/mod.rs",
+        "preexisting_lines": 0
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 47,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/main.rs",
+        "preexisting_lines": 104
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 10,
+        "human_percent": 100,
+        "path": "twitch_alerts/src/opts.rs",
+        "preexisting_lines": 178
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 22,
+        "human_percent": 100,
+        "path": "twitch_alerts/templates/admin.html",
+        "preexisting_lines": 58
+      },
+      {
+        "ai_lines": 0,
+        "human_lines": 213,
+        "human_percent": 100,
+        "path": "twitch_alerts/tests/local_events.rs",
+        "preexisting_lines": 0
+      }
+    ],
+    "limitations": [
+      "Human versus AI is inferred from prompt and agent hook boundaries; edits made concurrently between boundaries can be ambiguous.",
+      "Estimated wasted tokens allocate a turn's observed usage in proportion to AI-added lines later superseded; providers do not report token-to-line causality.",
+      "Token deltas are assigned to the turn active at the reporting hook; provider telemetry reported late can shift usage to the following prompt.",
+      "Multiple writes between native hook callbacks appear as one rewrite event; agents without post-tool hooks expose turn-level rather than tool-level revisions."
+    ],
+    "schema_version": 1,
+    "summary": {
+      "ai_added_lines": 0,
+      "ai_event_count": 0,
+      "ai_replaced_ai_lines": 0,
+      "ai_replaced_human_lines": 0,
+      "ai_rewrite_events": 0,
+      "ai_rewritten_lines": 0,
+      "event_count": 1,
+      "final_ai_lines": 0,
+      "final_human_lines": 1295,
+      "final_human_percent": 100,
+      "final_preexisting_lines": 1912,
+      "human_added_lines": 1295,
+      "human_event_count": 1,
+      "human_replaced_ai_lines": 0,
+      "human_replaced_human_lines": 0,
+      "human_rewrite_events": 1,
+      "human_rewritten_lines": 34
+    },
+    "turns": [
+      {
+        "ai_added_lines": 0,
+        "observed_tokens_by_model": {
+          "claude-fable-5-2": {
+            "api_call_count": 0,
+            "cache_creation_tokens": 7631,
+            "cache_read_tokens": 623076,
+            "input_tokens": 3,
+            "output_tokens": 5335,
+            "subagent_total": 0
+          }
+        },
+        "prompt": "lets get this all merged into main so we can start working off of main.",
+        "sequence": 1,
+        "superseded_ai_lines": 0
+      }
+    ]
+  },
+  "save_step_count": 1,
+  "session_id": "2ccf50f7-fc85-4c10-96af-beddf30c4f60",
+  "session_metrics": {
+    "context_tokens": 311732,
+    "context_window_size": 0
+  },
+  "shadow_commit": "02529ee8399e86ecbfc4206c2ccad92004f62144",
+  "started_at": "2026-12-12T17:55:28.740912178Z",
+  "strategy": "manual-commit",
+  "token_usage": {
+    "api_call_count": 0,
+    "cache_creation_tokens": 298249,
+    "cache_read_tokens": 11608526,
+    "input_tokens": 107,
+    "output_tokens": 140621,
+    "subagent_total": 0
+  },
+  "token_usage_by_model": {
+    "claude-fable-5-2": {
+      "api_call_count": 0,
+      "cache_creation_tokens": 298249,
+      "cache_read_tokens": 11608526,
+      "input_tokens": 107,
+      "output_tokens": 140621,
+      "subagent_total": 0
+    }
+  },
+  "transcript_lines_at_start": 0,
+  "transcript_start": 0,
+  "workspace_stored": true,
+  "worktree_tree": "959c0cc912bc1de331415f12c6bf053657385e4b",
+  "xo_agent": "claude-code"
+}
